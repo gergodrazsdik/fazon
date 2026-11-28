@@ -92,6 +92,7 @@ A value is valid when it is a role token's custom property (`var(--color-action-
 
 - **Shorthands** are checked on the token-bound properties they set. When a shorthand uses `var()` and its parts can't be told apart (`border`, `font`, `transition`), only literals that look like a token's value count as raw values.
 - **Fallbacks:** a `var()` fallback is checked like any other value.
+- **Unused widths:** a border or outline width left at its initial `medium` on a side whose style is `none` or `hidden` isn't checked: CSS computes it to 0, as `border: none` and `outline: none` leave it.
 - **Prefixes and at-rules:** a vendor-prefixed property counts as the unprefixed one; `@font-face` descriptors aren't token-bound.
 - **Framework bindings:** a value bound from the component's code, such as Vue's `v-bind()` in a `<style>` block, is a raw value (`raw-value`).
 - **Local properties:** a `--_` property the component doesn't declare is `unknown-token`.

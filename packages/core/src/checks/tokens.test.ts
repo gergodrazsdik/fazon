@@ -171,6 +171,23 @@ describe("checkTokens", () => {
     expect(new Set(checkTokens({ elements, index }).map((f) => f.selector)).has('[data-part="Button"]')).toBe(true);
   });
 
+  it("leaves out a medium width on a side whose style is none, as border: none and outline: none leave it", () => {
+    const reset = style(
+      "author",
+      {
+        "border-top-width": "medium",
+        "border-top-style": "none",
+        "border-top-color": "currentcolor",
+        "outline-width": "medium",
+        "outline-style": "none",
+      },
+      { shorthands: { border: "none", outline: "none" } },
+    );
+    expect(rules([button(reset)])).toEqual([]);
+    const shown = style("author", { "border-top-width": "medium", "border-top-style": "solid" });
+    expect(rules([button(shown)])).toEqual([["raw-value", "medium"]]);
+  });
+
   it("ignores implicit and unset properties", () => {
     const outline = style("author", { "outline-width": "(implicit)", "outline-color": "(implicit)" });
     expect(rules([button(outline)])).toEqual([]);

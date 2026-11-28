@@ -187,7 +187,7 @@ function declarationFindings(
   const findings: Pick<CheckFinding, "rule" | "message" | "actual" | "expected">[] = [];
   for (const property of tokenBoundProperties.keys()) {
     const declaration = winners.get(property);
-    if (declaration === undefined || declaration.implicit) continue;
+    if (declaration === undefined || declaration.implicit || unusedWidth(property, declaration, winners)) continue;
     const evaluation = evaluateValue(declaration.value, declaration.whole, tokens, winners, ancestors, 0);
     if (declaration.origin === "user-agent") {
       // An empty value is a system font the browser sets with the font shorthand.
@@ -326,6 +326,19 @@ function evaluateValue(
   };
   for (const component of parseValue(value)) visit(component, false);
   return { problems, tokens: reached };
+}
+
+/**
+ * A border or outline width left at its initial `medium` on a side whose style is `none` or
+ * `hidden`, as `border: none` and `outline: none` leave it: the width computes to 0, so it's no
+ * literal the component chose.
+ */
+function unusedWidth(property: string, declaration: Declaration, winners: ReadonlyMap<string, Declaration>): boolean {
+  if (declaration.value !== "medium") return false;
+  const side = /^(border-(?:top|right|bottom|left)|outline)-width$/.exec(property)?.[1];
+  if (side === undefined) return false;
+  const lineStyle = winners.get(`${side}-style`)?.value;
+  return lineStyle === "none" || lineStyle === "hidden";
 }
 
 function raw(text: string): Problem {
