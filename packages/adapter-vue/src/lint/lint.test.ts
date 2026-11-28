@@ -159,6 +159,18 @@ ${script}</script>
   });
 });
 
+describe("prop defaults", () => {
+  it("pass an optional prop without a default, as an API without one needs (contract-api)", async () => {
+    const code = `<script setup lang="ts">
+defineOptions({ name: "FzAvatar" });
+withDefaults(defineProps<{ src?: string; name?: string; size?: "sm" | "md" }>(), { size: "md" });
+</script>
+<template><span><slot /></span></template>
+`;
+    expect(await lint({ code, filePath: "Avatar.vue" })).toEqual([]);
+  });
+});
+
 describe("what ESLint ignores", () => {
   it("skips build output and the run records under .fazon/, whose Storybook builds aren't source", async () => {
     const lint = eslint();

@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked or needs a decision
 
-Next free IDs: T-0108, F-0050, Q-0035.
+Next free IDs: T-0108, F-0051, Q-0035.
 
 ## Now
 
@@ -187,6 +187,7 @@ Complete 2026-11-28: the judge's rubric and plan, its call through the SDK, the 
 - [ ] Q-0034 Should Button's loading state render Spinner (`uses: [Spinner]`), so the two look the same? Button draws its own spinner today; the change would regenerate Button
 - [x] F-0048 `tokens` reported the border widths `border: none` leaves at `medium` as raw values, though the conventions recommend `border: none` (#109): Card's first iteration failed on it, and its agent wrote `border: 0 solid transparent` instead. A width on a side whose style is `none` or `hidden` is left out — 2026-11-28, this pull request
 - [x] F-0049 MATRIX-004 confirms `data-part` only for state targets, not on every rendered part, so Card's parts passed as `CardHeader`, `CardBody` and `CardFooter` where the spec names `Header`, `Body` and `Footer`; and since ADR 0031, `tokens` took them for another component's elements and checked none of their styles. Every rendered part must carry its name, and a part root's name must be the component's, one of its parts', or a component's in `uses` — 2026-11-28: an unknown name stops the story; this pull request
+- [x] F-0050 The Vue adapter's ESLint configuration kept eslint-plugin-vue's `vue/require-default-prop`, which fails an optional prop without a default, while `contract-api` fails one with a default the spec doesn't give: Avatar's generate run stopped after 3 iterations ($0.48) and asked for a person. The rule is off; the spec decides defaults — 2026-11-29, this pull request
 - [ ] F-0045 The judge cost more than the generating agent in measured round 1: $7.76 of $13.64. A Dialog pass costs $1.04, three times M3's $0.32 estimate: 22 of its 32 calls compare a changed story with its baseline, two images each and no cache across them, because a regenerated Dialog differs from the accepted one. Estimate calibration round 2 and measured round 2 from these records, not from M3's per-pass prices (step 2)
 - [ ] T-0061 GitHub Pages for the docs site: the first deploy job and its `pages: write` permission, as the reusable `pages.yml` ([ADR 0017](../adr/0017-workflow.md))
 - [ ] T-0098 The rendered and source checks' remaining gaps: pseudo-elements in `tokens`; MATRIX-005; Vite and Storybook warnings as findings; the `package` check's `styles` rule loading the styles in a browser, and accepting any reachable stylesheet, so the exported `tokens.css` alone passes it ([fazon-vue-example#4](https://github.com/gergodrazsdik/fazon-vue-example/pull/4)) ([#56](https://github.com/gergodrazsdik/fazon/pull/56), [#57](https://github.com/gergodrazsdik/fazon/pull/57)) (moved from M2 on 2026-11-27) — pseudo-elements in `tokens` and MATRIX-005: 2026-11-28, [#107](https://github.com/gergodrazsdik/fazon/pull/107)
