@@ -127,6 +127,7 @@ How a story file renders a fixture:
 - **Parts** render in their parent's default slot, before the slot's own content. So a component or part with child parts has a `default` slot in `api.json`, required when one child part has `count: one`.
 - **Instances under a `many` parent:** when the parent has one instance, every instance of the child part goes to it; otherwise each parent instance gets one, in order, and `fazon sync` refuses any other count.
 - **Icons** render as their SVG inside `span[data-fazon-icon]`, with `display: contents`.
+- **Slot content** that renders an element, a paragraph or an icon's `span`, carries `data-fazon-content`, so `tokens` leaves the consumer's content out ([check catalogue](check-catalogue.md#tokens)). A component node carries no marker: its root's `data-part` names it.
 - **Models:** a model prop the fixture sets is bound to a `ref` the story owns; the others stay uncontrolled.
 
 ### Contract tests

@@ -46,7 +46,12 @@ import {{name}} from "{{path}}?raw";
 
 /** An icon of the fixture icon set, inline, so it takes the text's colour and size. */
 function icon(svg: string) {
-  return h("span", { "data-fazon-icon": "", style: { display: "contents" }, innerHTML: svg });
+  return h("span", {
+    "data-fazon-icon": "",
+    "data-fazon-content": "",
+    style: { display: "contents" },
+    innerHTML: svg,
+  });
 }
 #: base-style
 {{property}}: {{value}},
@@ -91,6 +96,6 @@ null
 #: list
 [{{items}}]
 #: paragraph
-h("p", {{text}})
+h("p", { "data-fazon-content": "" }, {{text}})
 #: icon
 icon({{name}})

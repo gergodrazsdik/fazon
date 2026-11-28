@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- `tokens` leaves out the consumer's content: the elements a story passes into a slot, which generated stories mark `data-fazon-content`, and another component's elements ([ADR 0031](docs/adr/0031-consumer-content.md)).
 - The `tokens` check covers `::before`, `::after`, `::marker`, `::placeholder` and `::backdrop` while they render; a placeholder or a modal dialog's backdrop that keeps the browser's colour is a `user-agent` finding.
 - `fazon verify` checks MATRIX-005: a state set by props is reflected on its target, and a `story: false` state on at least one element; a failure ends the rendered checks in error.
 - `fazon measure --round <n> --budget <usd>`: a measurement round of propose and generate runs from a clean checkout, in stages within the budget, resumable, with the round's loop metrics.

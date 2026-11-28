@@ -23,6 +23,12 @@ export interface TokensCheckInput {
   readonly theme?: string;
   /** The token rules that apply to each element in this story: `tokenRuleExpectations`. */
   readonly expected?: ExpectedTokens;
+  /**
+   * The component's name and its parts' names: `ownPartNames`. A part root with another name is
+   * another component's, from the story's slot content, and isn't checked. Absent, only the
+   * elements marked as slot content are left out.
+   */
+  readonly ownParts?: ReadonlySet<string>;
   readonly context?: CheckContext;
 }
 
@@ -84,7 +90,21 @@ export function checkTokens(input: TokensCheckInput): CheckFinding[] {
     if (own === undefined || styles === undefined) return { problems: [], tokens: [] };
     return evaluateValue(value, whole, tokens, own, styles.inherited.map(winningDeclarations), 0);
   };
+  // The consumer's content, which isn't checked (docs/spec/check-catalogue.md#tokens): what the
+  // story marks as slot content and another component's elements, with their descendants. Their
+  // declarations still count where the component's elements inherit from them.
+  const consumer: boolean[] = [];
   input.elements.forEach((element, i) => {
+    const foreign =
+      element.partRoot &&
+      element.part !== undefined &&
+      input.ownParts !== undefined &&
+      !input.ownParts.has(element.part);
+    consumer[i] =
+      element.content === true || foreign || (element.parent !== undefined && consumer[element.parent] === true);
+  });
+  input.elements.forEach((element, i) => {
+    if (consumer[i] === true) return;
     const winners = winnersOf[i];
     if (winners === undefined || element.styles === undefined) {
       throw new Error(`The element ${element.selector} was inspected without its styles.`);
@@ -145,6 +165,14 @@ export function checkTokens(input: TokensCheckInput): CheckFinding[] {
     }
   });
   return findings;
+}
+
+/** The names a component's own elements carry in `data-part`: the component's and its parts'. */
+export function ownPartNames(spec: {
+  readonly name: string;
+  readonly parts?: Readonly<Record<string, unknown>>;
+}): ReadonlySet<string> {
+  return new Set([spec.name, ...Object.keys(spec.parts ?? {})]);
 }
 
 /**

@@ -76,6 +76,8 @@ export interface PageElement {
   readonly partRoot: boolean;
   readonly instance?: number;
   readonly parent?: number;
+  /** In content the story passes into a slot: `data-fazon-content` on the element or an ancestor. */
+  readonly content: boolean;
   readonly inFrame: boolean;
   readonly box: Box;
   readonly display: string;
@@ -217,10 +219,11 @@ export function inspectLayout(frameSelector: string): PageLayout {
     const states: string[] = [];
     for (const attribute of Array.from(element.attributes)) {
       if (attribute.name.startsWith("aria-")) aria[attribute.name] = attribute.value;
+      // The story's own markers (data-fazon-frame, -icon, -content) aren't states.
       if (
         attribute.name.startsWith("data-") &&
         attribute.name !== "data-part" &&
-        attribute.name !== "data-fazon-frame"
+        !attribute.name.startsWith("data-fazon-")
       ) {
         states.push(attribute.name.slice("data-".length));
       }
@@ -245,6 +248,7 @@ export function inspectLayout(frameSelector: string): PageLayout {
         ? {}
         : { instance: Array.from(doc.querySelectorAll(partSelector(ownPart))).indexOf(element) }),
       ...(parent === undefined ? {} : { parent }),
+      content: element.closest("[data-fazon-content]") !== null,
       inFrame,
       box: box(element.getBoundingClientRect()),
       display,

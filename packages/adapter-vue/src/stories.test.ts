@@ -101,8 +101,11 @@ describe("the story file", () => {
     };
     const text = (await storyFile(spec)).replace(/\s+/g, " ");
     // The text is a string argument, never innerHTML, so markup in it shows as written.
-    expect(text).toContain(`[ h("p", "First."), h("p", 'A "quoted" <b>tag</b>.'), ]`);
-    expect(text).toContain('{ default: () => h("p", "Alone.") }');
+    // Marked as the story's slot content, which `tokens` leaves out.
+    const compact = text.replace(/\s+/g, "");
+    expect(compact).toContain('[h("p",{"data-fazon-content":""},"First."),');
+    expect(compact).toContain(`h("p",{"data-fazon-content":""},'A"quoted"<b>tag</b>.',)`);
+    expect(compact).toContain('{default:()=>h("p",{"data-fazon-content":""},"Alone."),}');
     expect(text).not.toContain("innerHTML: 'A");
     const dialog = await storyFile(exampleInput("dialog").spec, { uses: exampleInput("dialog").uses });
     expect(dialog.match(/h\(\s*"p",/g)).toHaveLength(4);

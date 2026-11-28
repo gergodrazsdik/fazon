@@ -40,6 +40,8 @@ interface Fixture {
   readonly spec?: A11ySpec;
   readonly props?: Readonly<Record<string, readonly PropValues[]>>;
   readonly tokenRules?: readonly TokenRule[];
+  /** The component's and its parts' names, for `tokens`' `ownParts`. */
+  readonly parts?: readonly string[];
 }
 
 async function fixturesIn(dir: string): Promise<Fixture[]> {
@@ -59,6 +61,7 @@ async function fixturesIn(dir: string): Promise<Fixture[]> {
     const spec = json("fazon-spec") as A11ySpec | undefined;
     const props = json("fazon-props") as Record<string, PropValues[]> | undefined;
     const tokenRules = json("fazon-token-rules") as TokenRule[] | undefined;
+    const parts = json("fazon-parts") as string[] | undefined;
     fixtures.push({
       file,
       name: `${basename(dirname(file))}/${entry.name}`,
@@ -67,6 +70,7 @@ async function fixturesIn(dir: string): Promise<Fixture[]> {
       ...(spec === undefined ? {} : { spec }),
       ...(props === undefined ? {} : { props }),
       ...(tokenRules === undefined ? {} : { tokenRules }),
+      ...(parts === undefined ? {} : { parts }),
     });
   }
   return fixtures;
@@ -111,7 +115,12 @@ async function run(fixture: Fixture): Promise<CheckFinding[]> {
           fixture.tokenRules === undefined
             ? undefined
             : tokenRuleExpectations(fixture.tokenRules, { component, props: propsOf });
-        return checkTokens({ elements: inspection.elements, index, ...(expected === undefined ? {} : { expected }) });
+        return checkTokens({
+          elements: inspection.elements,
+          index,
+          ...(expected === undefined ? {} : { expected }),
+          ...(fixture.parts === undefined ? {} : { ownParts: new Set(fixture.parts) }),
+        });
       }
       case "layout":
         return checkLayout(await page.inspect({ styles: false }));
