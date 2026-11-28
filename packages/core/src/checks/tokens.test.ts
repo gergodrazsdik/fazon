@@ -142,6 +142,35 @@ describe("checkTokens", () => {
     ]);
   });
 
+  it("leaves out the consumer's content: elements marked as slot content, another component's elements, and what they hold", () => {
+    const userAgentParagraph = style("user-agent", { "margin-top": "1em" });
+    const paragraph = (overrides: Partial<InspectedElement>) =>
+      element({
+        tag: "p",
+        partRoot: false,
+        styles: { matched: [userAgentParagraph], inherited: [] },
+        ...overrides,
+      });
+    const plain = (overrides: Partial<InspectedElement>) =>
+      element({ styles: { matched: [userAgentButton], inherited: [] }, ...overrides });
+    const elements = [
+      element({ selector: '[data-part="Dialog"]', tag: "div", part: "Dialog", styles: { matched: [], inherited: [] } }),
+      // The story's paragraph in the dialog's body.
+      paragraph({ selector: '[data-part="Dialog"] > p', part: "Dialog", parent: 0, content: true }),
+      // A Button the story passes in, and an element inside it.
+      plain({ selector: '[data-part="Button"]', part: "Button", parent: 0 }),
+      plain({ selector: '[data-part="Button"] > span', part: "Button", partRoot: false, parent: 2 }),
+      // The dialog's own paragraph and close button are checked.
+      paragraph({ selector: '[data-part="Dialog"] > p:nth-child(3)', part: "Dialog", parent: 0 }),
+      plain({ selector: '[data-part="Close"]', part: "Close", parent: 0 }),
+    ];
+    const ownParts = new Set(["Dialog", "Close"]);
+    const checked = checkTokens({ elements, index, ownParts }).map((f) => f.selector);
+    expect([...new Set(checked)]).toEqual(['[data-part="Dialog"] > p:nth-child(3)', '[data-part="Close"]']);
+    // Without the component's parts, only the marked content is left out.
+    expect(new Set(checkTokens({ elements, index }).map((f) => f.selector)).has('[data-part="Button"]')).toBe(true);
+  });
+
   it("ignores implicit and unset properties", () => {
     const outline = style("author", { "outline-width": "(implicit)", "outline-color": "(implicit)" });
     expect(rules([button(outline)])).toEqual([]);

@@ -55,6 +55,7 @@ export {
 export {
   checkTokens,
   conditionHolds,
+  ownPartNames,
   tokenRuleExpectations,
   tokenRuleLonghands,
   type ExpectedTokens,

@@ -1,0 +1,29 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- fazon-fixture: check=tokens expect=pass -->
+<!-- fazon-parts: ["Dialog", "Body"] -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>
+      tokens: the consumer's content, a paragraph and a button the story passes into a slot, keeps the browser's styles
+    </title>
+    <link rel="stylesheet" href="tokens.css" />
+    <style>
+      [data-part="Body"] {
+        padding: var(--space-inset-sm);
+        color: var(--color-text-primary);
+      }
+    </style>
+  </head>
+  <body>
+    <div data-fazon-frame>
+      <div data-part="Dialog">
+        <div data-part="Body">
+          <p data-fazon-content>The paragraph keeps its 1em margins.</p>
+          <button type="button" data-part="Button">Keeps the browser's padding</button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -10,7 +10,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { checkAxe, checkSpecA11y } from "../checks/a11y.js";
 import { checkLayout } from "../checks/layout.js";
-import { checkTokens, tokenRuleExpectations } from "../checks/tokens.js";
+import { checkTokens, ownPartNames, tokenRuleExpectations } from "../checks/tokens.js";
 import type { CheckFinding } from "../checks/types.js";
 import { baselinePath } from "../checks/visual.js";
 import type { Story } from "../matrix/types.js";
@@ -103,6 +103,7 @@ function blockingRules(
       index,
       theme,
       expected: tokenRuleExpectations(component.spec.tokens ?? [], { component: component.spec.name, props }),
+      ownParts: ownPartNames(component.spec),
       context,
     }),
     ...checkLayout(rendered.inspection, context),

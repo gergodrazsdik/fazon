@@ -70,6 +70,11 @@ export interface InspectedElement {
   readonly instance?: number;
   /** The index of its parent in the inspection's elements; absent for the component's roots. */
   readonly parent?: number;
+  /**
+   * In content the story passes into a slot, which the story marks `data-fazon-content`
+   * (docs/spec/adapter-boundary.md#fixtures-in-stories); absent means false.
+   */
+  readonly content?: boolean;
   /** In the frame, or in a portal part rendered outside it. */
   readonly inFrame: boolean;
   /** The border box. */

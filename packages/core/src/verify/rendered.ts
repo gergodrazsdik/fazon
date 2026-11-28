@@ -9,7 +9,7 @@ import path from "node:path";
 import { ariaObservations, checkAxe, checkSpecA11y, checkSpecAria, type AriaObservation } from "../checks/a11y.js";
 import { checkLayout } from "../checks/layout.js";
 import { pseudoElementNames, type AxeOutcome, type Capture, type PageInspection } from "../checks/snapshot.js";
-import { checkTokens, tokenRuleExpectations } from "../checks/tokens.js";
+import { checkTokens, ownPartNames, tokenRuleExpectations } from "../checks/tokens.js";
 import type { CheckFinding, CheckId } from "../checks/types.js";
 import {
   baselinePath,
@@ -243,6 +243,7 @@ export async function runRenderedChecks(input: RenderedChecksInput): Promise<Ren
             index: input.index,
             theme,
             expected: tokenRuleExpectations(component.spec.tokens ?? [], { component: component.spec.name, props }),
+            ownParts: ownPartNames(component.spec),
             context,
           }),
         );

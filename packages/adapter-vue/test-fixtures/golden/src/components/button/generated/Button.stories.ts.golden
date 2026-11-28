@@ -40,6 +40,7 @@ function frame(width?: number): Decorator {
 function icon(svg: string) {
   return h("span", {
     "data-fazon-icon": "",
+    "data-fazon-content": "",
     style: { display: "contents" },
     innerHTML: svg,
   });
