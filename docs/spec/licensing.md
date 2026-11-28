@@ -13,6 +13,7 @@ This document describes the project's licensing choices. It isn't legal advice f
 |---|---|
 | The framework: CLI, adapters, verifier, skills, workflows, documentation | [GPL-3.0-or-later](../../LICENSE) |
 | Template text: everything Fazon writes into another repository | [MIT-0](../../LICENSES/MIT-0.txt) |
+| The fixture images, in the Vue adapter's `fixture-images/` | [MIT-0](../../LICENSES/MIT-0.txt) |
 | The example library's drafts in [example-library/](example-library/README.md) | [MIT-0](example-library/LICENSE) |
 | The example repository, `fazon-vue-example` | MIT-0 |
 | Lucide, the fixture icon set | ISC, and MIT for the icons derived from Feather |
@@ -30,6 +31,8 @@ The framework is GPL-3.0-or-later, but what it writes into an adopter's reposito
 **No headers.** These files carry no license header and no copyright line; the adopter's own license covers their repository. MIT-0 needs no notice, so nothing has to be kept.
 
 **Where the grant comes from.** In the framework's source, text written into another repository lives in template files, each starting with `SPDX-License-Identifier: MIT-0`; that line isn't written out. Code that assembles output, such as the story file generator, adds only template text and the adopter's own data: names, values and paths from their specs, tokens and config. The code itself stays GPL-3.0-or-later.
+
+**Fixture images.** The images stories show for `{ image: <name> }` ([story matrix](story-matrix.md#content)) are served from the adapter's package into the adopter's Storybook build, and so into their captures and baselines. Like template text, they're MIT-0. Fazon drew them itself, and they show no people.
 
 **What Fazon claims nothing in.** The specs, tokens and conventions a person writes, and the component code the agent writes in the adopter's repository, are the adopter's. Fazon grants no license to them and claims none.
 

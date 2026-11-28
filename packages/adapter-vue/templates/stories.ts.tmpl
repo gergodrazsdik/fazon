@@ -53,6 +53,10 @@ function icon(svg: string) {
     innerHTML: svg,
   });
 }
+#: missing-image
+
+/** A fixture image that never loads, an empty PNG, so a component shows its fallback. */
+const imageMissing = "data:image/png;base64,";
 #: base-style
 {{property}}: {{value}},
 #: story

@@ -74,8 +74,16 @@ export interface Api {
   readonly methods?: Readonly<Record<MemberName, Method>>;
 }
 
-/** A prop value in a recipe, a fixture or a condition. */
-export type PropValue = boolean | string | number | readonly unknown[];
+/**
+ * A fixture image, for a string prop such as an image's source: the story sets the prop to the
+ * image's URL (docs/spec/story-matrix.md#content).
+ */
+export interface FixtureImage {
+  readonly image: KebabName;
+}
+
+/** A prop value in a recipe, a fixture or a condition; a fixture image only in a fixture. */
+export type PropValue = boolean | string | number | readonly unknown[] | FixtureImage;
 
 export type PropValues = Readonly<Record<MemberName, PropValue>>;
 

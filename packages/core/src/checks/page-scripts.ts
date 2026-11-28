@@ -49,6 +49,12 @@ interface DomFontFace {
   readonly status: string;
 }
 
+interface DomImage {
+  readonly complete: boolean;
+  decode(): Promise<void>;
+  addEventListener(type: "load" | "error", listener: () => void, options: { once: boolean }): void;
+}
+
 interface DomGlobals {
   readonly document: {
     readonly documentElement: DomElement;
@@ -376,6 +382,31 @@ export async function settle(args: { frameSelector: string; maxFrames: number })
   const win = globalThis as unknown as DomGlobals;
   const doc = win.document;
   await doc.fonts.ready;
+  // Every image has loaded and decoded, or failed, so a capture never shows one half drawn and a
+  // fallback for a failed one has rendered by the time the layout is stable.
+  const images = Array.from(doc.querySelectorAll("img")) as unknown as DomImage[];
+  await Promise.all(
+    images.map((image) =>
+      image.complete
+        ? image.decode().catch(() => undefined)
+        : new Promise<void>((resolve) => {
+            image.addEventListener(
+              "load",
+              () => {
+                void image.decode().then(resolve, resolve);
+              },
+              { once: true },
+            );
+            image.addEventListener(
+              "error",
+              () => {
+                resolve();
+              },
+              { once: true },
+            );
+          }),
+    ),
+  );
   const frame = () =>
     new Promise<void>((resolve) =>
       win.requestAnimationFrame(() => {

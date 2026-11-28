@@ -54,6 +54,27 @@ async function storyFile(spec: Spec, overrides: Partial<Parameters<typeof vueAda
 }
 
 describe("the story file", () => {
+  it("imports the fixture images it sets from the adapter's package, and writes missing as an empty PNG", async () => {
+    const avatar: Spec = {
+      fazon: 0,
+      name: "Avatar",
+      tier: "primitive",
+      summary: "A person's picture.",
+      props: { src: { type: "string" }, name: { type: "string", required: true } },
+      fixtures: {
+        photo: { props: { name: "Ada", src: { image: "square" } } },
+        broken: { props: { name: "Ada", src: { image: "missing" } } },
+      },
+      matrix: { fixtures: ["photo", "broken"] },
+    };
+    const text = await storyFile(avatar);
+    expect(text).toContain('import imageSquare from "@fazon/adapter-vue/fixture-images/square.png";');
+    expect(text).toContain('const imageMissing = "data:image/png;base64,";');
+    expect(text).toMatch(/src: imageSquare/);
+    expect(text).toMatch(/src: imageMissing/);
+    expect(text).not.toContain("fixture-images/missing");
+  });
+
   it("shares a many part's children out among its instances, in order", async () => {
     const text = await storyFile(menu);
     const items = [...text.matchAll(/h\(\s*MenuGroup,\s*null,\s*\{\s*default: \(\) =>\s*h\(\s*MenuItem/g)];

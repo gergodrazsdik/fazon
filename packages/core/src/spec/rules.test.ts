@@ -213,6 +213,21 @@ describe("SPEC-009: fixtures", () => {
     ]);
   });
 
+  it("takes a fixture image on a string prop, and finds an unknown one or one on another type", () => {
+    const good = chip(`${api}fixtures:\n  one:\n    props: { label: { image: square } }\n    slots: { default: Go }\n`);
+    expect(findings("SPEC-009", good)).toEqual([]);
+    const bad = chip(
+      `${api}fixtures:\n  one:\n    props: { label: { image: round }, count: { image: wide } }\n    slots: { default: Go }\n`,
+    );
+    expect(findings("SPEC-009", bad)).toEqual([
+      ["$.fixtures.one.props.label.image", "the fixture image round doesn't exist"],
+      [
+        "$.fixtures.one.props.count",
+        "the prop count of Chip is a number, and only a string prop takes a fixture image",
+      ],
+    ]);
+  });
+
   it("doesn't check icons without an icon set", () => {
     const file = chip(`${api}fixtures:\n  one:\n    props: { label: A }\n    slots: { default: { icon: nope } }\n`);
     expect(findings("SPEC-009", file, [file], {})).toEqual([]);

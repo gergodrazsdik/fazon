@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Fixture images: a fixture can set a string prop to `{ image: square }`, `wide`, `tall` or `missing`, abstract MIT-0 images the Vue adapter ships, or one that never loads; the verifier waits for every image before it inspects or captures a story ([ADR 0032](docs/adr/0032-fixture-images.md)).
 - `tokens` leaves out the consumer's content: the elements a story passes into a slot, which generated stories mark `data-fazon-content`, and another component's elements ([ADR 0031](docs/adr/0031-consumer-content.md)).
 - The `tokens` check covers `::before`, `::after`, `::marker`, `::placeholder` and `::backdrop` while they render; a placeholder or a modal dialog's backdrop that keeps the browser's colour is a `user-agent` finding.
 - `fazon verify` checks MATRIX-005: a state set by props is reflected on its target, and a `story: false` state on at least one element; a failure ends the rendered checks in error.
