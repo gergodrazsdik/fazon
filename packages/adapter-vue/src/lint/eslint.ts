@@ -85,6 +85,8 @@ function vueLayoutRulesOff(): Linter.RulesRecord {
  * too: it would honour `<!-- eslint-disable -->` in a template even under `noInlineConfig`.
  * typescript-eslint's `ban-ts-comment` is off, as `fazon/inline-suppression` reports the same
  * comments. eslint-plugin-vue's layout rules are off: formatting is the formatter's.
+ * `vue/require-default-prop` is off: a prop the spec gives no default must declare none, which
+ * the `contract-api` test checks against `api.json`, and an optional prop is `undefined` without one.
  */
 export function fazonVueEslint(): Linter.Config[] {
   return defineConfig(
@@ -100,7 +102,12 @@ export function fazonVueEslint(): Linter.Config[] {
         parserOptions: { parser: tseslint.parser, extraFileExtensions: [".vue"], sourceType: "module" },
       },
       // typescript-eslint's adjustments of ESLint's rules for TypeScript, which it applies to .ts files only.
-      rules: { ...tseslint.configs.eslintRecommended.rules, ...vueLayoutRulesOff() },
+      rules: {
+        ...tseslint.configs.eslintRecommended.rules,
+        ...vueLayoutRulesOff(),
+        // The spec decides defaults, and contract-api checks them; see above.
+        "vue/require-default-prop": "off",
+      },
     },
     {
       name: "fazon/inline-suppression",
