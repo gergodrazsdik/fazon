@@ -17,6 +17,7 @@
   },
   "files": [
     "dist",
+    "fixture-images",
     "templates",
     "!dist/**/*.test.*",
     "!dist/test-support.*"
@@ -34,6 +35,7 @@
       "types": "./dist/vitest.d.ts",
       "default": "./dist/vitest.js"
     },
+    "./fixture-images/*": "./fixture-images/*",
     "./storybook": {
       "types": "./dist/storybook.d.ts",
       "default": "./dist/storybook.js"

@@ -158,7 +158,7 @@ Contrast isn't a spec field: the accessibility check measures it.
 
 `fixtures` holds named content sets that stories render, keyed by kebab-case name. A fixture sets:
 
-- `props`: prop values of the component;
+- `props`: prop values of the component; a string prop can take a [fixture image](story-matrix.md#content), `{ image: square }`;
 - `slots`: slot content, keyed by slot name;
 - `parts`: for each part, the list of its instances in order, each with its own `props` and `slots`;
 - `extends`: another fixture this one starts from. Props and slots merge by name; a part's list replaces the base's list; a `frame` replaces the base's frame;
@@ -297,7 +297,7 @@ Other second-level headings are allowed. Write anything measurable as a field ra
 | SPEC-006 | Within the component, and within each part, a name is used once across props, events and methods. |
 | SPEC-007 | `forward` names `root` or a part; `form` names props of the component, and `form.value` is a `model` prop; every `prop:` and `part:` in `a11y` and every part in `focus` exists. |
 | SPEC-008 | Every name in `uses` is an existing spec, and every component node in a fixture is listed in `uses`. |
-| SPEC-009 | Fixtures: `extends` names another fixture, with no cycles; after merging, every prop, slot and part a fixture sets exists, and its value fits the type; every part has as many instances as its `count` allows; required props and slots are set; icons exist in the icon set. |
+| SPEC-009 | Fixtures: `extends` names another fixture, with no cycles; after merging, every prop, slot and part a fixture sets exists, and its value fits the type; every part has as many instances as its `count` allows; required props and slots are set; icons exist in the icon set; a fixture image exists and sets a string prop. |
 | SPEC-010 | Matrix: every axis is an enum or boolean prop; every fixture exists; every `exclude` condition is valid (SPEC-014), with `<Part>.<prop>` naming a prop of that part. |
 | SPEC-011 | Tokens: every token exists in the token set and is a role token; every `part` exists; every condition is valid (SPEC-014); no two rules with the same part and condition set the same property. |
 | SPEC-012 | Exemptions: `check` and `rule` exist in the check catalogue, and the rule can be exempted; `part`, `fixture` and the condition exist (SPEC-014), and appear only for a rendered check. |

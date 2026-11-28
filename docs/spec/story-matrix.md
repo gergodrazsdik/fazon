@@ -155,6 +155,7 @@ MATRIX-005 confirms the second attribute on the rendered stories, in every theme
 
 - Stories render fixtures only: the agent doesn't choose what a story shows.
 - **Icons:** the fixture icon set is [Lucide](https://lucide.dev), from the `lucide-static` npm package (ISC license, and MIT for the icons derived from Feather; [notices](licensing.md#lucide)), at a version the framework pins from M1. Icon names in fixtures are Lucide's, such as `check`, `x` or `chevron-down`. A consumer can replace the set with a directory of their own SVG files through the [config file](config.md#keys) (`icons`). An icon name that isn't in the set in use fails SPEC-009.
+- **Fixture images:** a string prop, such as an image's source, can be set to `{ image: <name> }` in a fixture, and the story sets it to the image's URL. The images are `square` (256 by 256), `wide` (384 by 256) and `tall` (256 by 384), abstract pictures the adapter's package ships ([license terms](licensing.md#what-fazon-writes-into-another-repository)), and `missing`, which never loads, for a component's fallback. Before inspecting or capturing a story, the verifier waits until every image has loaded and decoded, or failed. Another name, or an image on a prop that isn't a string, fails SPEC-009.
 - Text is English. Right-to-left layouts are out of scope for version 1.
 - Fonts are those the library bundles in its own styles, such as the example library's Inter; generic families such as `system-ui` come from the verifier image.
 

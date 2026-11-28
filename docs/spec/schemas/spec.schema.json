@@ -431,7 +431,16 @@
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/memberName" },
       "additionalProperties": {
-        "type": ["boolean", "string", "number", "array"]
+        "oneOf": [
+          { "type": ["boolean", "string", "number", "array"] },
+          {
+            "description": "A fixture image, for a string prop: the story sets the prop to its URL.",
+            "type": "object",
+            "required": ["image"],
+            "properties": { "image": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" } },
+            "additionalProperties": false
+          }
+        ]
       },
       "minProperties": 1
     },

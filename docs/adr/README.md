@@ -37,6 +37,7 @@ Decisions about Fazon's architecture, process and licensing. The [design brief](
 | [0029](0029-m4-plan.md) | M4's plan: measured round 1 as a pilot, a USD 300 budget, Storybook as the docs site, one pull request per component | accepted |
 | [0030](0030-marks-are-parts.md) | A mark that shows a state is a composed part, not a pseudo-element | accepted |
 | [0031](0031-consumer-content.md) | `tokens` doesn't check the consumer's content | accepted |
+| [0032](0032-fixture-images.md) | Fixture images | accepted |
 
 ## Numbering and status
 

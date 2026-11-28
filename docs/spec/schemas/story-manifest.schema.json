@@ -58,7 +58,18 @@
     "propValues": {
       "type": "object",
       "propertyNames": { "pattern": "^[a-z][A-Za-z0-9]*$" },
-      "additionalProperties": { "type": ["boolean", "string", "number", "array"] },
+      "additionalProperties": {
+        "oneOf": [
+          { "type": ["boolean", "string", "number", "array"] },
+          {
+            "description": "A fixture image, for a string prop: the story sets the prop to its URL.",
+            "type": "object",
+            "required": ["image"],
+            "properties": { "image": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" } },
+            "additionalProperties": false
+          }
+        ]
+      },
       "minProperties": 1
     },
     "slotContent": {

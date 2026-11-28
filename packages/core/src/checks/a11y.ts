@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The `a11y` check (docs/spec/check-catalogue.md#a11y): axe-core's WCAG rules on the component's
 // elements, and the spec's accessibility fields compared with the rendered component.
+import { isFixtureImage } from "../spec/fixture-images.js";
 import type { A11y, NameSource, PropValues } from "../spec/types.js";
 import type { AxeOutcome, AxeRuleResult, InspectedElement } from "./snapshot.js";
 import { locate, type CheckContext, type CheckFinding } from "./types.js";
@@ -151,7 +152,8 @@ function nameProblem(source: NameSource, element: InspectedElement, props: PropV
   if (source.startsWith("prop:")) {
     const prop = source.slice("prop:".length);
     const value = props[prop];
-    if (value === undefined) return undefined;
+    // A fixture image's URL names nothing.
+    if (value === undefined || isFixtureImage(value)) return undefined;
     const want = String(value);
     return element.name === want ? undefined : { expected: `the prop ${prop} (${quoted(want)})`, actual };
   }
@@ -172,7 +174,8 @@ function descriptionProblem(
   if (source.startsWith("prop:")) {
     const prop = source.slice("prop:".length);
     const value = props[prop];
-    if (value === undefined) return undefined;
+    // A fixture image's URL names nothing.
+    if (value === undefined || isFixtureImage(value)) return undefined;
     const want = String(value);
     return element.description === want ? undefined : { expected: `the prop ${prop} (${quoted(want)})`, actual };
   }

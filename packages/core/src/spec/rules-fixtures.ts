@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPEC-009 (docs/spec/spec-format.md#validation): fixtures.
 import type { PathSegment } from "../validation/validate.js";
+import { fixtureImageNames, isFixtureImage } from "./fixture-images.js";
 import type { SpecFile } from "./load.js";
 import type { SpecRule } from "./rules.js";
 import { Findings, mergedFixture, own, show, typeProblem } from "./scope.js";
@@ -152,6 +153,21 @@ export function checkProps(
     const prop = own(api.props, name);
     if (prop === undefined) {
       findings.add([...at, "props", name], `${owner} has no prop ${name}`, `Set only props ${owner} declares.`);
+      continue;
+    }
+    if (isFixtureImage(value)) {
+      if (prop.type !== "string") {
+        findings.add(
+          [...at, "props", name],
+          `the prop ${name} of ${owner} is a ${prop.type}, and only a string prop takes a fixture image`,
+        );
+      } else if (!fixtureImageNames.includes(value.image)) {
+        findings.add(
+          [...at, "props", name, "image"],
+          `the fixture image ${value.image} doesn't exist`,
+          `Name one of the fixture images: ${fixtureImageNames.join(", ")}.`,
+        );
+      }
       continue;
     }
     const problem = typeProblem(prop, value);

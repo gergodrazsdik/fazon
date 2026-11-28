@@ -33,6 +33,7 @@ export {
 export { parseYaml, type YamlSource } from "./yaml.js";
 
 export type * from "./spec/types.js";
+export { fixtureImageNames, isFixtureImage } from "./spec/fixture-images.js";
 export { parseSpecFile, readSpecFiles, type SpecFile } from "./spec/load.js";
 export { checkSpec, checkedSpecRules, specRules, type SpecRule, type ValidSpecFile } from "./spec/rules.js";
 export { isKebabCase, kebabCase } from "./spec/names.js";

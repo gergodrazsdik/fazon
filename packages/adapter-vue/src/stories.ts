@@ -5,6 +5,7 @@
 import path from "node:path";
 import {
   AdapterError,
+  isFixtureImage,
   kebabCase,
   storyExportName,
   type ComponentName,
@@ -33,6 +34,8 @@ class Imports {
   /** Identifier to the module it's the default export of, in the order first used. */
   readonly components = new Map<string, string>();
   readonly icons = new Map<string, string>();
+  /** Fixture images by identifier: the image file's module, or undefined for `missing`, a constant. */
+  readonly images = new Map<string, string | undefined>();
   ref = false;
 
   constructor(readonly input: GenerateInput) {}
@@ -50,6 +53,12 @@ class Imports {
         ? `lucide-static/icons/${name}.svg`
         : relativeImport(generatedPath(this.input), path.posix.join(icons.path, `${name}.svg`));
     this.icons.set(identifier, from);
+    return identifier;
+  }
+
+  image(name: string): string {
+    const identifier = `image${name.split("-").map(capitalise).join("")}`;
+    this.images.set(identifier, name === "missing" ? undefined : `@fazon/adapter-vue/fixture-images/${name}.png`);
     return identifier;
   }
 }
@@ -129,6 +138,10 @@ export function storyFileText(
     ...[...imports.icons]
       .sort(([a], [b]) => (a < b ? -1 : 1))
       .map(([name, from]) => stories.fill("icon-import", { name, path: from })),
+    ...[...imports.images]
+      .flatMap(([name, from]) => (from === undefined ? [] : [[name, from] as const]))
+      .sort(([a], [b]) => (a < b ? -1 : 1))
+      .map(([name, from]) => stories.fill("vue-import", { name, path: from })),
   ];
   return stories.fill("file", {
     spec: specFile,
@@ -140,7 +153,10 @@ export function storyFileText(
       )
       .join("\n"),
     defaultTheme: JSON.stringify(manifest.themes[0] ?? "light"),
-    helpers: imports.icons.size > 0 ? stories.fill("icon-helper") : "",
+    helpers: [
+      imports.icons.size > 0 ? stories.fill("icon-helper") : "",
+      imports.images.has("imageMissing") ? stories.fill("missing-image") : "",
+    ].join(""),
     title: JSON.stringify(spec.name),
     component: root.exportName,
     stories: texts.join("\n"),
@@ -148,7 +164,7 @@ export function storyFileText(
 }
 
 /** Identifiers the story file declares itself. */
-const reserved = new Set(["baseStyles", "frame", "icon", "meta", "h", "ref"]);
+const reserved = new Set(["baseStyles", "frame", "icon", "imageMissing", "meta", "h", "ref"]);
 
 type Fail = (message: string, hint?: string) => AdapterError;
 
@@ -249,10 +265,10 @@ class StoryWriter {
         const variable = `model${String(this.models.length)}`;
         const type = typeExpression(prop.prop) + (prop.prop.required === true ? "" : " | undefined");
         this.imports.ref = true;
-        this.models.push(stories.fill("model", { variable, type, value: JSON.stringify(value) }));
+        this.models.push(stories.fill("model", { variable, type, value: this.value(value) }));
         entries.push(stories.fill("model-props", { prop: prop.name, variable, type }));
       } else {
-        entries.push(stories.fill("prop", { name: JSON.stringify(prop.name), value: JSON.stringify(value) }));
+        entries.push(stories.fill("prop", { name: JSON.stringify(prop.name), value: this.value(value) }));
       }
     }
 
@@ -286,6 +302,11 @@ class StoryWriter {
       props: propsText,
       slots: stories.fill("slots", { entries: slotEntries.join("\n") }),
     });
+  }
+
+  /** A prop value as an expression: a literal, or a fixture image's identifier. */
+  value(value: unknown): string {
+    return isFixtureImage(value) ? this.imports.image(value.image) : JSON.stringify(value);
   }
 
   /** One node of slot content: text, a paragraph, an icon or another component. */
