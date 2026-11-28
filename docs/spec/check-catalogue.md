@@ -184,7 +184,7 @@ axe's undecided results ("incomplete", for example contrast over a gradient) don
 
 **Scope:** every story in every theme. For each element of the component, each of its pseudo-elements that renders (below), and each [token-bound property](#token-bound-properties), the verifier reads the declaration that wins the cascade, through the Chromium DevTools protocol, and follows its custom properties to the token they name.
 
-The consumer's content isn't checked: the elements a story passes into a slot, which the story marks `data-fazon-content` ([adapter boundary](adapter-boundary.md#fixtures-in-stories)), and another component's elements, whose root's `data-part` names neither the component nor one of its parts, each with its descendants. Their own stories check the components a story uses. The other rendered checks still see the consumer's content: `a11y` checks what renders, `layout` how the component lays it out.
+The consumer's content isn't checked: the elements a story passes into a slot, which the story marks `data-fazon-content` ([adapter boundary](adapter-boundary.md#fixtures-in-stories)), and another component's elements, whose root's `data-part` names neither the component nor one of its parts, each with its descendants; MATRIX-004 makes sure such a name is a component the story uses. Their own stories check the components a story uses. The other rendered checks still see the consumer's content: `a11y` checks what renders, `layout` how the component lays it out.
 
 | Rule | Fails when |
 |---|---|

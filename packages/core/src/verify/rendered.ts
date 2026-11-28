@@ -151,6 +151,43 @@ export function skippedRenderedChecks(message: string): CheckResult[] {
   }));
 }
 
+/**
+ * The `data-part` names a component's stories may carry (MATRIX-004): the component's and its
+ * parts', and those of the components it uses, and of the components they use.
+ */
+export function knownPartNames(component: VerifyComponent, all: readonly VerifyComponent[]): ReadonlySet<string> {
+  const names = new Set(ownPartNames(component.spec));
+  const visited = new Set([component.spec.name]);
+  const pending = [...(component.spec.uses ?? [])];
+  for (let used = pending.pop(); used !== undefined; used = pending.pop()) {
+    if (visited.has(used)) continue;
+    visited.add(used);
+    names.add(used);
+    const spec = all.find((c) => c.spec.name === used)?.spec;
+    if (spec === undefined) continue;
+    for (const name of ownPartNames(spec)) names.add(name);
+    pending.push(...(spec.uses ?? []));
+  }
+  return names;
+}
+
+/** MATRIX-004: every `data-part` in a story names a known part; a misnamed one would pass as another component's. */
+function unknownPartProblem(
+  component: VerifyComponent,
+  known: ReadonlySet<string>,
+  elements: readonly { readonly part?: string; readonly partRoot: boolean }[],
+): string | undefined {
+  const unknown = [
+    ...new Set(elements.filter((e) => e.partRoot && e.part !== undefined && !known.has(e.part)).map((e) => e.part)),
+  ];
+  if (unknown.length === 0) return undefined;
+  const names = unknown.map((name) => `data-part="${name ?? ""}"`).join(", ");
+  return (
+    `MATRIX-004: ${names} names neither ${component.spec.name}, one of its parts, nor a component in its uses; ` +
+    `the parts are ${[...ownPartNames(component.spec)].join(", ")}`
+  );
+}
+
 /** MATRIX-003: every story ID is in the Storybook index, and the index has no other story of the component. */
 export function storybookIndexProblems(
   component: VerifyComponent,
@@ -208,6 +245,7 @@ export async function runRenderedChecks(input: RenderedChecksInput): Promise<Ren
     const manifest = component.manifest;
     if (manifest === undefined) continue;
     const observations: AriaObservation[] = [];
+    const known = knownPartNames(component, input.allComponents);
     for (const story of manifest.stories) {
       const props = storyProps(component.spec, manifest, story);
       for (const theme of manifest.themes) {
@@ -222,6 +260,11 @@ export async function runRenderedChecks(input: RenderedChecksInput): Promise<Ren
           input.progress?.(++done, total);
         }
         const { elements } = rendered.inspection;
+        const unknownPart = unknownPartProblem(component, known, elements);
+        if (unknownPart !== undefined) {
+          errors.push(`${story.name} (${theme}): ${unknownPart}`);
+          continue;
+        }
         recorded.set(
           `${story.name}\u0000${theme}`,
           elements.map(({ selector, part, partRoot, instance, parent, states }) => ({

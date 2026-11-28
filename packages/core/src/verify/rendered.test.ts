@@ -9,7 +9,13 @@ import type { Story } from "../matrix/types.js";
 import type { TokenIndex } from "../tokens/build.js";
 import type { VerifyComponent } from "./components.js";
 import { setByProps } from "./reflected-states.js";
-import { runRenderedChecks, storybookIndexProblems, type RenderedStory, type StoryRenderer } from "./rendered.js";
+import {
+  knownPartNames,
+  runRenderedChecks,
+  storybookIndexProblems,
+  type RenderedStory,
+  type StoryRenderer,
+} from "./rendered.js";
 import { exampleButton, image, otherImage, png } from "./test-support.js";
 
 let index: TokenIndex;
@@ -231,6 +237,21 @@ describe("the rendered checks", () => {
     expect(result.stories.length).toBe((27 - 4) * 2);
   });
 
+  it("end in error when a story carries a data-part that names no known part (MATRIX-004)", async () => {
+    const result = await run({
+      renderer: renderer(() => {
+        const base = rendered();
+        const label = element({ selector: '[data-part="ButtonLabel"]', part: "ButtonLabel", parent: 0 });
+        return { ...base, inspection: { ...base.inspection, elements: [...base.inspection.elements, label] } };
+      }),
+    });
+    expect(statuses(result).map(([, status]) => status)).toEqual(["error", "error", "error", "error"]);
+    expect(result.checks[1]?.message).toMatch(
+      /MATRIX-004: data-part="ButtonLabel" names neither Button, one of its parts, nor a component in its uses/,
+    );
+    expect(result.checks[1]?.findings).toEqual([]);
+  });
+
   it("run the checks on each render: an axe violation, and spec-aria across the stories", async () => {
     const result = await run({
       renderer: renderer(() => {
@@ -308,5 +329,26 @@ describe("MATRIX-005", () => {
     expect(message).toContain("doesn't carry data-loading");
     // Every story rendered, so the other checks' findings and the captures are kept.
     expect(result.stories).toHaveLength(27 * 2);
+  });
+});
+
+describe("knownPartNames", () => {
+  it("holds the component's and its parts' names, and those of the components it uses, transitively", () => {
+    const of = (name: string, parts: string[], uses?: string[]): VerifyComponent => ({
+      ...button,
+      name: name.toLowerCase(),
+      spec: {
+        ...button.spec,
+        name,
+        parts: Object.fromEntries(parts.map((p) => [p, { parent: name }])),
+        ...(uses === undefined ? {} : { uses }),
+      } as VerifyComponent["spec"],
+    });
+    const icon = of("Icon", []);
+    const btn = of("Button", [], ["Icon"]);
+    const card = of("Card", ["Header", "Body"], ["Button", "Badge"]);
+    expect([...knownPartNames(card, [icon, btn, card])].sort()).toEqual(
+      ["Badge", "Body", "Button", "Card", "Header", "Icon"].sort(),
+    );
   });
 });
