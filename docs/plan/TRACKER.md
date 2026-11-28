@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked or needs a decision
 
-Next free IDs: T-0108, F-0046, Q-0033.
+Next free IDs: T-0108, F-0046, Q-0034.
 
 ## Now
 
@@ -12,8 +12,7 @@ Next free IDs: T-0108, F-0046, Q-0033.
 
 1. Measured round 1's records as the `measurement-2` release in the example repository (maintainer publishes it)
 2. T-0060 step 3a: Avatar (with a fixture image), Spinner and Card, specified with the maintainer
-3. F-0044: decide whether the conventions ask parts on native elements to set what the browser styles, before step 3a's specs
-4. Tool updates as they come due: zizmor 1.33.1 from 2026-11-29 (T-0084)
+3. Tool updates as they come due: zizmor 1.33.1 from 2026-11-29 (T-0084)
 
 ## Phase 0: Bootstrap
 
@@ -182,7 +181,8 @@ Complete 2026-11-28: the judge's rubric and plan, its call through the SDK, the 
 - [x] Q-0032 Token rules can't name a pseudo-element, so a Checkbox mark or a Switch thumb drawn with `::before` gets no per-state `token-rule` and no reflected state, though `tokens` checks its values since #107. Should the conventions require such marks to be parts with `data-part`, or should token rules get a pseudo-element field? Settle before Checkbox and Switch are specified (T-0060 step 3b) — answered 2026-11-28: marks are composed parts with `data-part`, such as `CheckboxIndicator` and `SwitchThumb` ([ADR 0030](../adr/0030-marks-are-parts.md)); the example repository's conventions doc follows with the next pin move
 - [ ] F-0043 `font-fallback` doesn't cover text in a pseudo-element's `content`: a `✓` in a font without the glyph falls back without a finding ([#107](https://github.com/gergodrazsdik/fazon/pull/107))
 - [x] F-0042 Measured round 1 (Button, Badge, Link and Dialog, five repeats each) never ran at the end of M2, as measurement.md had it: M2 generated each component once, for $2.80, and `fazon measure` is registered in the CLI but not implemented. It runs in M4 as the command's pilot (T-0060 step 2, ADR 0029) — 2026-11-28: ran as step 2's pilot
-- [ ] F-0044 Dialog failed its first iteration in all 5 runs of measured round 1, every time on `tokens`' `user-agent` rule: the Close button kept the browser's border colour (`buttonborder`) or font weight, or the Body its `1em` margins. One run failed its second iteration on the margins again and escalated to Opus. A conventions line saying that a part on a native element (a button, a heading, a paragraph) sets or resets what the browser styles there could save that iteration: little cost (a second iteration was about $0.08 of the agent's $0.40), and it is why Dialog passed no first iteration. Decide with the maintainer before step 3a's specs; a conventions change also changes what round 2 measures (step 2)
+- [x] F-0044 Dialog failed its first iteration in all 5 runs of measured round 1, every time on `tokens`' `user-agent` rule: the Close button kept the browser's border colour (`buttonborder`) or font weight, or the paragraphs in the Body's slot their `1em` margins. One run failed its second iteration on the margins again and escalated to Opus. A conventions line saying that a part on a native element (a button, a heading, a paragraph) sets or resets what the browser styles there could save that iteration: little cost (a second iteration was about $0.08 of the agent's $0.40), and it is why Dialog passed no first iteration. Decide with the maintainer before step 3a's specs; a conventions change also changes what round 2 measures (step 2) — 2026-11-28, [#109](https://github.com/gergodrazsdik/fazon/pull/109): the conventions rule now says what `user-agent` enforces: every element the browser styles sets each token-bound property the browser gives it, even where it can't show (the Close buttons had `border-width: 0` and no colour, and no text to show a weight), slotted elements included (the margins were on the story's paragraphs in the Body's slot); the example repository's conventions doc in [fazon-vue-example#28](https://github.com/gergodrazsdik/fazon-vue-example/pull/28)
+- [ ] Q-0033 Should `tokens` leave out the elements a story passes into a slot? It checks them today, so a component styles content it doesn't own, as Dialog styles its body's paragraphs with `:slotted(p)` (F-0044)
 - [ ] F-0045 The judge cost more than the generating agent in measured round 1: $7.76 of $13.64. A Dialog pass costs $1.04, three times M3's $0.32 estimate: 22 of its 32 calls compare a changed story with its baseline, two images each and no cache across them, because a regenerated Dialog differs from the accepted one. Estimate calibration round 2 and measured round 2 from these records, not from M3's per-pass prices (step 2)
 - [ ] T-0061 GitHub Pages for the docs site: the first deploy job and its `pages: write` permission, as the reusable `pages.yml` ([ADR 0017](../adr/0017-workflow.md))
 - [ ] T-0098 The rendered and source checks' remaining gaps: pseudo-elements in `tokens`; MATRIX-005; Vite and Storybook warnings as findings; the `package` check's `styles` rule loading the styles in a browser, and accepting any reachable stylesheet, so the exported `tokens.css` alone passes it ([fazon-vue-example#4](https://github.com/gergodrazsdik/fazon-vue-example/pull/4)) ([#56](https://github.com/gergodrazsdik/fazon/pull/56), [#57](https://github.com/gergodrazsdik/fazon/pull/57)) (moved from M2 on 2026-11-27) — pseudo-elements in `tokens` and MATRIX-005: 2026-11-28, [#107](https://github.com/gergodrazsdik/fazon/pull/107)

@@ -51,7 +51,7 @@ Plain CSS with custom properties, scoped per component. The tokens are built int
 | Every [token-bound property](../check-catalogue.md#token-bound-properties) takes a role token, `var(--fz-…)`, or an allowed value such as `0`, `none` or `currentColor`. Never a literal, never a raw token. | Enforced: `lint` (`raw-value`, `raw-token`, `unknown-token`) and `tokens` |
 | A spec's token rules say which role token a variant or state uses for the properties that give it its identity; the component uses exactly those. | Enforced: `tokens` (`token-rule`) |
 | A value used in more than one place is a component-local custom property, named `--_<name>` and set from a role token: `--_padding-inline: var(--fz-space-inset-md)`. | Guidance; its value is enforced like any other |
-| The browser's own styles are reset where they would show: a button's padding, border and font, a list's margin. | Enforced: `tokens` (`user-agent`) |
+| Every element the browser styles, such as a button, a heading, a paragraph or a list, sets each token-bound property the browser's stylesheet gives it, even where the value can't show: `border: none` rather than `border-width: 0`, since the shorthand sets the colour too; `font: inherit`, or every font token including the weight; `margin: 0`, or a spacing token. This includes the elements a story passes into a part's slot, such as a dialog body's paragraphs, which the part styles with `:slotted()`. | Enforced: `tokens` (`user-agent`) |
 | No `!important`, no `z-index` above what the headless primitive manages, no styles outside the component's scope (`:global`, `:deep`). | Guidance |
 | No inline suppressions. A check is waived only by an exemption in the spec. | Enforced: `lint` (`inline-suppression`) |
 
