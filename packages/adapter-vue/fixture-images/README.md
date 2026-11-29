@@ -12,7 +12,7 @@ gen() { # <name> <width> <height>
   magick -size "${w}x${h}" gradient:'#5b7cfa-#f0a35e' \
     -fill '#fdf6ec' -draw "circle $cx,$cy $((cx + r)),$cy" \
     -fill '#2b3a67' -draw "circle $cx,$cy $((cx + r * 55 / 100)),$cy" \
-    -stroke '#2b3a67' -strokewidth 12 -fill none -draw "rectangle 6,6 $((w - 7)),$((h - 7))" \
+    -stroke '#d6336c' -strokewidth 12 -fill none -draw "rectangle 6,6 $((w - 7)),$((h - 7))" \
     -strip -define png:exclude-chunks=date,time -define png:compression-level=9 "PNG8:$1.png"
 }
 gen square 256 256; gen wide 384 256; gen tall 256 384
