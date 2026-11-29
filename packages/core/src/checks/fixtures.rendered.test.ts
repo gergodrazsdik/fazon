@@ -158,3 +158,22 @@ describe("the rendered checks' fixtures", () => {
     console.info(`${fixture.name}: ${fixture.expect === "pass" ? "pass" : summary.join("\n  ")}`);
   });
 });
+
+describe("the capture area", () => {
+  it("takes no row of the page behind a frame whose height is fractional", async () => {
+    const page = await renderer.open({
+      file: fileURLToPath(new URL("__capture__/fractional-frame.html", import.meta.url)),
+    });
+    try {
+      const capture = await page.capture();
+      expect(capture.clip.height).toBe(56);
+      const { width, height, data } = decodePng(capture.png);
+      for (let x = 0; x < width; x += 1) {
+        const at = ((height - 1) * width + x) * 4;
+        expect([data[at], data[at + 1], data[at + 2]], `the bottom row at x=${String(x)}`).toEqual([18, 20, 23]);
+      }
+    } finally {
+      await page.close();
+    }
+  });
+});

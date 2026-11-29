@@ -443,7 +443,8 @@ export function captureArea(frameSelector: string): Box {
   const doc = win.document;
   const frame = doc.querySelector(frameSelector);
   if (frame === null) throw new Error(`The page has no frame element ${frameSelector}.`);
-  const boxes = [frame.getBoundingClientRect()];
+  const frameBox = frame.getBoundingClientRect();
+  const boxes = [frameBox];
   for (const part of Array.from(doc.querySelectorAll("[data-part]"))) {
     const outside = !frame.contains(part) && part.parentElement?.closest("[data-part]") == null;
     const display = win.getComputedStyle(part).getPropertyValue("display");
@@ -455,9 +456,18 @@ export function captureArea(frameSelector: string): Box {
   if (boxes.some((b) => b.x <= 0 && b.y <= 0 && b.x + b.width >= vw && b.y + b.height >= vh)) {
     return { x: 0, y: 0, width: vw, height: vh };
   }
-  const x1 = Math.max(0, Math.floor(Math.min(...boxes.map((b) => b.x))));
-  const y1 = Math.max(0, Math.floor(Math.min(...boxes.map((b) => b.y))));
-  const x2 = Math.min(vw, Math.ceil(Math.max(...boxes.map((b) => b.x + b.width))));
-  const y2 = Math.min(vh, Math.ceil(Math.max(...boxes.map((b) => b.y + b.height))));
+  // The frame's box rounds inward, so a fractional edge never takes in a row of the page behind
+  // it; a part outside the frame rounds outward, so none of it is cut off.
+  const portals = boxes.slice(1);
+  const x1 = Math.max(0, Math.min(Math.ceil(frameBox.x), ...portals.map((b) => Math.floor(b.x))));
+  const y1 = Math.max(0, Math.min(Math.ceil(frameBox.y), ...portals.map((b) => Math.floor(b.y))));
+  const x2 = Math.min(
+    vw,
+    Math.max(Math.floor(frameBox.x + frameBox.width), ...portals.map((b) => Math.ceil(b.x + b.width))),
+  );
+  const y2 = Math.min(
+    vh,
+    Math.max(Math.floor(frameBox.y + frameBox.height), ...portals.map((b) => Math.ceil(b.y + b.height))),
+  );
   return { x: x1, y: y1, width: Math.max(0, x2 - x1), height: Math.max(0, y2 - y1) };
 }

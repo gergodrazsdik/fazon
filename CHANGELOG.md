@@ -74,6 +74,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- A capture no longer takes in a row of the page behind a story frame whose height is fractional: the frame's box rounds inward. Dark-theme captures of such stories ended in a white line.
 - The Vue adapter's ESLint configuration turns `vue/require-default-prop` off. It failed an optional prop without a default, which `contract-api` requires when the spec gives none, so no component with such a prop, such as Avatar's `src`, could pass both.
 - `fazon verify` checks every `data-part` in a story against MATRIX-004: a name that isn't the component's, one of its parts', or a used component's stops the story. A misnamed part, such as `CardHeader` for the spec's `Header`, passed before, and `tokens` took it for another component's element and left its styles out.
 - `tokens` no longer reports the border and outline widths that `border: none` and `outline: none` leave at `medium` as raw values: a width on a side whose style is `none` or `hidden` computes to 0.
