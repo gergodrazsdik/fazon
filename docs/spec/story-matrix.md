@@ -171,7 +171,7 @@ Every rendered check uses the same conditions:
 
 ## Capture
 
-- The capture is the frame's box, joined with the boxes of the parts marked `portal` that are rendered, and clipped to the viewport.
+- The capture is the frame's box, joined with the boxes of the parts marked `portal` that are rendered, and clipped to the viewport. The frame's box rounds inward to whole CSS pixels and the parts' boxes outward, so the page behind the frame never shows and no part is cut off.
 - When a rendered portal part covers the whole viewport, such as an overlay, the capture is the whole viewport.
 - Captures are PNG files at the device scale factor.
 
