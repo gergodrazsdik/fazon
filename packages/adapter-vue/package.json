@@ -54,7 +54,7 @@
     "@fazon/core": "workspace:*",
     "postcss-html": "2.0.1",
     "prettier": "3.10.1",
-    "typescript-eslint": "8.73.0",
+    "typescript-eslint": "8.74.0",
     "vue-component-meta": "3.3.14",
     "vue-eslint-parser": "10.4.2"
   },
