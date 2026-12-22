@@ -11,7 +11,7 @@
 # chrome-headless-shell 159.0.8154.6) and the user pwuser (uid 1001). It has no Playwright npm
 # package: the framework's packages bring playwright-core, pinned to the same version, 1.65.1.
 # Move this pin and theirs together; a mismatch fails when Playwright looks for its browser.
-FROM mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+FROM mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
